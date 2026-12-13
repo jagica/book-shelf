@@ -17,11 +17,26 @@ android {
         versionName = "0.1.0"
     }
 
+    // One fixed key, so each new build installs over the old one (a new random debug key
+    // per CI build would force an uninstall and lose the data). CI writes the key from the
+    // KEYSTORE_BASE64 secret; the password comes from the SIGNING_PASSWORD secret.
+    // Without them (e.g. a local build) the debug key is used.
+    val keystore = rootProject.file("signing/release.keystore")
+    val signPw = System.getenv("SIGNING_PASSWORD")
+    val fixedKey = keystore.exists() && !signPw.isNullOrEmpty()
+    signingConfigs {
+        if (fixedKey) create("fixed") {
+            storeFile = keystore
+            storePassword = signPw
+            keyAlias = "jagica"
+            keyPassword = signPw
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the debug key so the APK installs directly.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (fixedKey) "fixed" else "debug")
         }
     }
     compileOptions {
