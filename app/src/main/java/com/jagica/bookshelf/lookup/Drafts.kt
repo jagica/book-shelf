@@ -18,7 +18,7 @@ object Drafts {
         val found = try {
             Kind.lookup(code)
         } catch (e: Exception) {
-            return Draft(base, "Online lookup failed (${e.message ?: "no connection"}). Fill in by hand.", false)
+            return Draft(base, "Online lookup: ${e.message ?: "no connection"}. Fill in by hand.", false)
         }
         if (found == null) return Draft(base, "$code not found online. Fill in by hand.", false)
         val cover = userPhoto
